@@ -9,6 +9,7 @@ Contract with workstream D:
 
 import math
 import re
+import zlib
 from collections import Counter
 from dataclasses import dataclass, field
 from typing import Callable, Dict, List, Optional, Protocol, Sequence
@@ -60,7 +61,7 @@ class HashingEmbedder:
         grams = toks + [f"{a}_{b}" for a, b in zip(toks, toks[1:])]
         vec: Dict[int, float] = Counter()
         for g in grams:
-            vec[hash(g) % self.dims] += 1.0
+            vec[zlib.crc32(g.encode()) % self.dims] += 1.0
         norm = math.sqrt(sum(v * v for v in vec.values())) or 1.0
         return {k: v / norm for k, v in vec.items()}
 
