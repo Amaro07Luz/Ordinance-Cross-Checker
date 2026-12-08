@@ -46,15 +46,16 @@ class HeuristicReranker:
                 score += self.w["title"]
                 reasons.append("section title matches regulation type")
 
-            if QUANTITATIVE & set(pq.regulation_types) and NUMBER_WITH_UNIT.search(chunk.content):
-                score += self.w["number"]
-                reasons.append("contains numeric requirement")
-
+            cov = 0.0
             if kw:
                 body = chunk.content.lower()
                 cov = sum(1 for k in kw if k in body) / len(kw)
                 score += self.w["coverage"] * cov
                 reasons.append(f"keyword coverage={cov:.0%}")
+
+            if cov > 0 and QUANTITATIVE & set(pq.regulation_types) and NUMBER_WITH_UNIT.search(chunk.content):
+                score += self.w["number"]
+                reasons.append("contains numeric requirement")
 
             if self.cross_encoder:
                 ce = float(self.cross_encoder(pq.raw_query, chunk.content))
