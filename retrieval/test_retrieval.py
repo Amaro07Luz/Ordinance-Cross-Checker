@@ -67,3 +67,11 @@ if __name__ == "__main__":
         pq = parser.parse(q)
         res = retriever.retrieve(pq)
         print(f"\nEdge: {q!r} -> warnings={pq.warnings}, low_conf={low_confidence(res)}")
+
+    pq = parser.parse("What is the front yard setback in Fulshear?")
+    assert pq.jurisdictions == ["Fulshear"]
+    assert "setback" in pq.keywords and "fulshear" not in pq.keywords
+
+    pq = parser.parse("stormwater detention for a development in zip 77433")
+    assert "77433" not in pq.keywords
+    print("\nParser keyword checks passed.")

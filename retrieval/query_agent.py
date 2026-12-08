@@ -139,9 +139,12 @@ class QueryParser:
                 self._add_jurisdiction(pq, name)
 
         # 2. Place names / aliases (word-boundary match)
+        matched_alias_words = set()
         for name, info in GAZETTEER.items():
-            if any(re.search(rf"\b{re.escape(a)}\b", q) for a in info["aliases"]):
-                self._add_jurisdiction(pq, name)
+            for a in info["aliases"]:
+                if re.search(rf"\b{re.escape(a)}\b", q):
+                    self._add_jurisdiction(pq, name)
+                    matched_alias_words.update(a.split())
 
         # 3. Explicit state mentions (only used if no jurisdiction matched)
         for sname, abbr in STATE_NAMES.items():
@@ -160,7 +163,9 @@ class QueryParser:
 
         # 5. Keywords (keeps section numbers like "220-4")
         tokens = re.findall(r"[a-z0-9]+(?:[.\-][a-z0-9]+)*", q)
-        pq.keywords = [t for t in dict.fromkeys(tokens) if t not in STOPWORDS and len(t) > 1]
+        pq.keywords = [t for t in dict.fromkeys(tokens)
+                       if t not in STOPWORDS and len(t) > 1
+                       and t not in matched_alias_words and t not in pq.zip_codes]
 
         # 6. Optional LLM enrichment
         if self.llm_parser:
